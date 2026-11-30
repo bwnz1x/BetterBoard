@@ -160,7 +160,7 @@ export function CatalogView({
       {/* Content */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading && threads.length === 0 ? (
-          <div className="mx-auto max-w-[1040px] space-y-3 px-6 py-6">
+          <div className="w-full space-y-3 px-6 py-6">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
@@ -169,7 +169,7 @@ export function CatalogView({
             ))}
           </div>
         ) : error && threads.length === 0 ? (
-          <div className="mx-auto max-w-[720px] px-6 py-12">
+          <div className="w-full px-6 py-12">
             <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
               <p className="text-[15px] font-medium text-[var(--text-primary)]">
                 Could not load /{board}/ catalog
@@ -188,7 +188,7 @@ export function CatalogView({
             </div>
           </div>
         ) : viewMode === "feed" ? (
-          <div className="mx-auto max-w-[960px] divide-y divide-[var(--border-subtle)] px-6 py-3">
+          <div className="w-full divide-y divide-[var(--border-subtle)] px-6 py-3">
             {filtered.map((thread) => {
               const subject = thread.sub ? decodeHtmlEntities(thread.sub) : "";
               const snippet = stripHtmlToPlainText(thread.com);
@@ -254,7 +254,7 @@ export function CatalogView({
             })}
           </div>
         ) : (
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-4 px-6 py-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid w-full grid-cols-2 gap-4 px-6 py-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {filtered.map((thread) => {
               const subject = thread.sub ? decodeHtmlEntities(thread.sub) : "";
               const snippet = stripHtmlToPlainText(thread.com);

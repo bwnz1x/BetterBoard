@@ -176,7 +176,7 @@ export function ThreadView({
 
   if (loading && !tree) {
     return (
-      <div className="mx-auto max-w-[920px] px-6 py-8">
+      <div className="w-full px-6 py-8">
         <div className="space-y-4">
           <div className="h-7 w-72 rounded-[8px] bg-[var(--bg-surface)]" />
           <div className="h-44 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
@@ -189,7 +189,7 @@ export function ThreadView({
 
   if (error && !tree) {
     return (
-      <div className="mx-auto max-w-[920px] px-6 py-12">
+      <div className="w-full px-6 py-12">
         <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <p className="text-[15px] font-medium text-[var(--text-primary)]">
             Could not load thread /{board}/{threadId}
@@ -322,7 +322,7 @@ export function ThreadView({
 
       {/* Scrollable thread body */}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[920px] px-6 py-6">
+        <div className="w-full px-6 py-6">
           {/* Anchored OP card */}
           <section
             id={`post-${opPost.no}`}
