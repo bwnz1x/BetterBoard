@@ -2,100 +2,42 @@ import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { BoardSummary, RawPost, ThreadFetchResult } from "./types";
 
-function isTauriRuntime(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    ("__TAURI_INTERNALS__" in window || "__TAURI__" in window)
-  );
-}
+const isTauri = () =>
+  typeof window !== "undefined" && ("__TAURI_INTERNALS__" in window || "__TAURI__" in window);
+
+const mediaUrl = (board: string, file: string) =>
+  isTauri() ? `chanmedia://localhost/${board}/${file}` : `/api/4media/${board}/${file}`;
+
+export const getThumbnailUrl = (board: string, tim: number) => mediaUrl(board, `${tim}s.jpg`);
+export const getFullMediaUrl = (board: string, tim: number, ext: string) => mediaUrl(board, `${tim}${ext}`);
 
 export async function fetchBoards(): Promise<BoardSummary[]> {
-  if (isTauriRuntime()) {
-    return invoke<BoardSummary[]>("fetch_boards");
-  }
-  const resp = await fetch("/api/4cdn/boards.json");
-  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading boards`);
-  const data = (await resp.json()) as { boards: BoardSummary[] };
-  return data.boards;
+  if (isTauri()) return invoke<BoardSummary[]>("fetch_boards");
+  const r = await fetch("/api/4cdn/boards.json");
+  if (!r.ok) throw new Error(`HTTP ${r.status} loading boards`);
+  return ((await r.json()) as { boards: BoardSummary[] }).boards;
 }
 
 export async function fetchCatalog(board: string): Promise<RawPost[]> {
-  if (isTauriRuntime()) {
-    return invoke<RawPost[]>("fetch_catalog", { board });
-  }
-  const resp = await fetch(`/api/4cdn/${board}/catalog.json`);
-  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading /${board}/ catalog`);
-  const pages = (await resp.json()) as Array<{ threads: RawPost[] }>;
-  return pages.flatMap((p) => p.threads);
+  if (isTauri()) return invoke<RawPost[]>("fetch_catalog", { board });
+  const r = await fetch(`/api/4cdn/${board}/catalog.json`);
+  if (!r.ok) throw new Error(`HTTP ${r.status} loading /${board}/ catalog`);
+  return ((await r.json()) as Array<{ threads: RawPost[] }>).flatMap((p) => p.threads);
 }
 
-export async function fetchThread(
-  board: string,
-  threadId: number,
-): Promise<ThreadFetchResult> {
-  if (isTauriRuntime()) {
-    return invoke<ThreadFetchResult>("fetch_thread", {
-      board,
-      threadId,
-    });
+export async function fetchThread(board: string, threadId: number): Promise<ThreadFetchResult> {
+  if (isTauri()) return invoke<ThreadFetchResult>("fetch_thread", { board, threadId });
+  const r = await fetch(`/api/4cdn/${board}/thread/${threadId}.json`);
+  if (r.status === 404) {
+    return { board, thread_id: threadId, posts: [], not_modified: false, archived_or_missing: true };
   }
-  const resp = await fetch(`/api/4cdn/${board}/thread/${threadId}.json`);
-  if (resp.status === 404) {
-    return {
-      board,
-      thread_id: threadId,
-      posts: [],
-      not_modified: false,
-      archived_or_missing: true,
-    };
-  }
-  if (!resp.ok) {
-    throw new Error(`HTTP ${resp.status} loading /${board}/thread/${threadId}`);
-  }
-  const data = (await resp.json()) as { posts: RawPost[] };
-  return {
-    board,
-    thread_id: threadId,
-    posts: data.posts,
-    not_modified: false,
-    archived_or_missing: false,
-  };
+  if (!r.ok) throw new Error(`HTTP ${r.status} loading /${board}/thread/${threadId}`);
+  const data = (await r.json()) as { posts: RawPost[] };
+  return { board, thread_id: threadId, posts: data.posts, not_modified: false, archived_or_missing: false };
 }
 
-export function getThumbnailUrl(board: string, tim: number): string {
-  const file = `${tim}s.jpg`;
-  if (isTauriRuntime()) {
-    return `chanmedia://localhost/${board}/${file}`;
-  }
-  return `/api/4media/${board}/${file}`;
-}
-
-export function getFullMediaUrl(board: string, tim: number, ext: string): string {
-  const file = `${tim}${ext}`;
-  if (isTauriRuntime()) {
-    return `chanmedia://localhost/${board}/${file}`;
-  }
-  return `/api/4media/${board}/${file}`;
-}
-
-export function getExternalThreadUrl(
-  board: string,
-  threadId: number,
-  postNo?: number,
-): string {
-  const hash = postNo ? `#p${postNo}` : "";
-  return `https://boards.4chan.org/${board}/thread/${threadId}${hash}`;
-}
-
-export async function openExternalReply(
-  board: string,
-  threadId: number,
-  postNo?: number,
-): Promise<void> {
-  const url = getExternalThreadUrl(board, threadId, postNo);
-  if (isTauriRuntime()) {
-    await openUrl(url);
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
+export async function openExternalReply(board: string, threadId: number, postNo?: number): Promise<void> {
+  const url = `https://boards.4chan.org/${board}/thread/${threadId}${postNo ? `#p${postNo}` : ""}`;
+  if (isTauri()) await openUrl(url);
+  else window.open(url, "_blank", "noopener,noreferrer");
 }

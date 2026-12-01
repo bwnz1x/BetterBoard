@@ -1,23 +1,17 @@
 export interface BoardSummary {
   board: string;
   title: string;
-  ws_board: number;
-  meta_description: string;
-  pages: number;
 }
 
 export interface RawPost {
   no: number;
-  resto?: number;
   sticky?: number;
-  closed?: number;
   now?: string;
   time: number;
   name?: string;
   trip?: string;
   id?: string;
   capcode?: string;
-  country?: string;
   country_name?: string;
   sub?: string;
   com?: string;
@@ -27,15 +21,9 @@ export interface RawPost {
   fsize?: number;
   w?: number;
   h?: number;
-  tn_w?: number;
-  tn_h?: number;
   replies?: number;
   images?: number;
-  bumplimit?: number;
-  imagelimit?: number;
-  last_modified?: number;
   filedeleted?: number;
-  spoiler?: number;
 }
 
 export interface ThreadFetchResult {
@@ -49,14 +37,7 @@ export interface ThreadFetchResult {
 export type CommentToken =
   | { kind: "text"; text: string }
   | { kind: "greentext"; text: string }
-  | {
-      kind: "quotelink";
-      postNo: number;
-      crossBoard?: string;
-      crossThread?: number;
-      isOp: boolean;
-      isDead: boolean;
-    }
+  | { kind: "quotelink"; postNo: number; crossBoard?: string; crossThread?: number; isOp: boolean; isDead: boolean }
   | { kind: "spoiler"; children: CommentToken[] }
   | { kind: "code"; text: string }
   | { kind: "break" };
@@ -86,6 +67,7 @@ export interface ThreadTree {
 export type CatalogViewMode = "feed" | "grid";
 export type CatalogSort = "bump" | "replies" | "newest" | "images";
 export type ThreadSort = "newest" | "chronological" | "most-replied";
+export type ThreadLayout = "threaded" | "flat";
 
 export type AppView =
   | { kind: "catalog"; board: string }
@@ -97,4 +79,18 @@ export interface SavedThread {
   subject: string;
   replies: number;
   savedAt: number;
+}
+
+export interface CatalogBoardCache {
+  threads: RawPost[];
+  query: string;
+  sort: CatalogSort;
+  scrollTop: number;
+  fetchedAt: number;
+}
+
+export interface ThreadFilterState {
+  query: string;
+  mediaOnly: boolean;
+  posterId: string | null;
 }
