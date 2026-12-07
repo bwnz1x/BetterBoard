@@ -10,6 +10,16 @@ dist-ssr/
 src-tauri/target/
 src-tauri/gen/schemas/
 
+# Android build output & local config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/keystore.properties
+*.keystore
+*.jks
+
 # Environment files
 .env
 .env.*
