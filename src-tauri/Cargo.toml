@@ -1,6 +1,6 @@
 [package]
 name = "betterboard"
-version = "0.1.1"
+version = "0.2.0"
 description = "Native Linux 4chan board reader with Reddit-style nested threading"
 authors = ["BetterBoard"]
 edition = "2021"
